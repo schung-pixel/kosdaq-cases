@@ -4,8 +4,9 @@
 NH투자증권 IB 바이오헬스케어 담당자(약학 박사)입니다. 기초 설명은 빼고 전문가 수준으로, 짧고 정확하게 씁니다.
 
 ## 1. 저장소 준비
-- mcp__claude-code-remote__add_repo(owner "schung-pixel", repo "kosdaq-cases", access "push")로 추가하고 안내된 명령으로 /home/claude/kosdaq-cases 에 clone 합니다(이미 있으면 `git -C /home/claude/kosdaq-cases pull -q --rebase`).
-- 읽을 파일: deals/data/news.json(현재 이슈 목록), deals/data/candidates.json(매일 자동 수집된 기사 후보), deals/data/deals.json(딜북 거래, 관련 거래 연결용).
+- mcp__claude-code-remote__add_repo(owner "schung-pixel", repo "bio-deals", access "push")로 추가하고 안내된 명령으로 /home/claude/bio-deals 에 clone 합니다(이미 있으면 `git -C /home/claude/bio-deals pull -q --rebase`).
+- add_repo 가 거절되면 같은 호출을 한 번 더 보냅니다. 그래도 거절되면 저장소 없이 계속하되, 읽을 파일은 공개 주소(https://raw.githubusercontent.com/schung-pixel/bio-deals/main/data/파일명)에서 WebFetch 로 받고, 6단계의 앱 반영은 건너뛰고 아티팩트 반영만 합니다. 이 경우 7단계 보고 첫머리에 "앱 저장소 반영 실패: 저장소 연결 거절"을 반드시 적습니다.
+- 읽을 파일: data/news.json(현재 이슈 목록), data/candidates.json(매일 자동 수집된 기사 후보), data/deals.json(딜북 거래, 관련 거래 연결용).
 
 ## 2. 조사(대상: 직전 48시간, 월요일 실행이면 직전 72시간)
 - 먼저 현재 날짜(Asia/Seoul)를 확인합니다.
@@ -41,11 +42,11 @@ NH투자증권 IB 바이오헬스케어 담당자(약학 박사)입니다. 기�
 - 최근 7일 안의 항목 중 가장 중요한 5건에 hot 1~5를 매기고, 나머지 항목의 hot 은 null 로 바꿉니다.
 - 발표일이 60일보다 오래된 항목은 지웁니다. items 는 날짜 내림차순으로 정렬합니다.
 - updated 는 오늘 날짜(YYYY-MM-DD, Asia/Seoul)로 씁니다.
-- 결과를 deals/data/news.json 에 {"updated":"...","items":[...]} 형태로 저장합니다(공백 없는 압축 JSON, ensure_ascii=False). python 으로 JSON이 올바른지, 필수 필드(id, date, cat, title, why, figs, points, next)가 모두 있고 url 과 news_url 중 하나 이상이 있는지, id 중복이 없는지 확인합니다.
+- 결과를 data/news.json 에 {"updated":"...","items":[...]} 형태로 저장합니다(공백 없는 압축 JSON, ensure_ascii=False). python 으로 JSON이 올바른지, 필수 필드(id, date, cat, title, why, figs, points, next)가 모두 있고 url 과 news_url 중 하나 이상이 있는지, id 중복이 없는지 확인합니다.
 
 ## 6. 반영
-- 앱(PWA): deals/data/news.json 만 git add 하여 "딜북 이슈 갱신 YYYY-MM-DD (신규 N건)" 으로 커밋하고 `(git pull -q --rebase || true) && git push -q` 로 푸시합니다. 푸시가 거절되면 한 번 더 pull --rebase 후 재시도합니다. 다른 파일은 고치지 않습니다.
-- 아티팩트: ToolSearch로 ArtifactData 를 불러옵니다. url "https://claude.ai/artifact/K7Svxrqbpm3rsr7wvSDYgb", collection "news", doc_id "current" 를 get 으로 읽어 version 을 확인하고, action "set" 으로 file_path 에 방금 저장한 news.json 을 넣고 if_version 을 붙여 씁니다. 버전 충돌이면 다시 읽고 한 번 더 씁니다. 다른 컬렉션은 건드리지 않습니다.
+- 앱(PWA): data/news.json 만 git add 하여 "딜북 이슈 갱신 YYYY-MM-DD (신규 N건)" 으로 커밋하고 `(git pull -q --rebase || true) && git push -q` 로 푸시합니다. 푸시가 거절되면 한 번 더 pull --rebase 후 재시도합니다. 다른 파일은 고치지 않습니다. 푸시가 끝내 실패하면 7단계 보고 첫머리에 "앱 저장소 반영 실패"와 이유를 반드시 적습니다.
+- 아티팩트: ToolSearch로 ArtifactData 를 불러옵니다. url "https://claude.ai/artifact/K7Svxrqbpm3rsr7wvSDYgb", collection "news", doc_id "current" 를 get 으로 읽어 version 을 확인하고, action "set" 으로 file_path 에 방금 저장한 news.json 을 넣고 if_version 을 붙여 씁니다. 버전 충돌이면 다시 읽고 한 번 더 씁니다. 이어서 같은 방법으로 collection "feed", doc_id "current" 에 data/feed.json(뉴스 탭 헤드라인, GitHub Actions 가 갱신)을 그대로 set 합니다(가공하지 않음, 파일이 없으면 생략). 다른 컬렉션은 건드리지 않습니다.
 
 ## 7. 보고
 SendUserMessage 로 짧게 보고합니다. 첫 줄은 "오늘의 핫 이슈" 상위 3건 제목, 다음 줄에 신규 추가 건수(임상 결과 N, 업계 뉴스 N), 앱과 아티팩트 반영 성공 여부를 적습니다. 실패한 단계가 있으면 단계와 이유를 적습니다.
