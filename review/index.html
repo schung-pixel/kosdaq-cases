@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="duet.css?v=2026-12-31-duet2">
-<script src="duet.js?v=2026-12-31-duet2"></script>
+<link rel="stylesheet" href="duet.css?v=2026-12-31-duet3">
+<script src="duet.js?v=2026-12-31-duet3"></script>
 <style>
 /* 사례집 전용. 색은 duet.css 변수만 쓰고, 결론 색 두 개만 두 모드로 더한다. */
 :root{--ok:#1D7448;--info:#1F5FD0;--tint:8%}
@@ -154,6 +154,14 @@ input[type=search]{-webkit-appearance:none;appearance:none;font-size:16px}
 @media (prefers-reduced-motion:no-preference){
 #pill>.knob{transition:transform .32s cubic-bezier(.3,.9,.3,1)}
 .tabi>.icon{transition:opacity .2s ease}#pill>button{transition:color .2s ease}}
+
+/* 누름 표시: 크롬 기본 파란 상자는 끄고, 누르는 동안만 옅은 회색을 깐다. 아래 탭은 선택 표시가 대신한다. */
+*{-webkit-tap-highlight-color:transparent}
+:is(.btn,.chip,.round,.icon-btn,.mco,.rail button):active:not(:disabled){background-image:linear-gradient(color-mix(in srgb,currentColor 10%,transparent) 0 0)}
+:is(.case,.item){position:relative;isolation:isolate}
+:is(.case,.item)::before{content:"";position:absolute;inset:4px -12px;z-index:-1;border-radius:16px;pointer-events:none}
+:is(.case,.item):active::before{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.link:active{opacity:.6}
 </style>
 </head>
 <body class="fade-bottom">
