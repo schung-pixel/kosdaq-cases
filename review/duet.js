@@ -107,7 +107,7 @@
       const now = group.querySelector(attributeName === 'aria-pressed' ? '[aria-pressed=true]' : '[aria-current]');
       if (!now) continue;
       const a = target.getBoundingClientRect(), b = now.getBoundingClientRect();
-      if (a.width && b.width) now.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px`, width: `${a.width}px` }, { translate: '0px 0px', width: `${b.width}px` }], { duration: 150, easing: 'ease-out', pseudoElement: '::before' });
+      if (a.width && b.width) now.animate([{ translate: `${a.left - b.left}px ${a.top - b.top}px`, width: `${a.width}px` }, { translate: '0px 0px', width: `${b.width}px` }], { duration: 280, easing: 'cubic-bezier(.3,.9,.3,1)', pseudoElement: '::before' });
     }
   }).observe(root, { subtree: true, attributeFilter: ['aria-pressed', 'aria-current'], attributeOldValue: true });
 

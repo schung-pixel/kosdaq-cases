@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="duet.css?v=2026-12-30-duet1">
-<script src="duet.js?v=2026-12-30-duet1"></script>
+<link rel="stylesheet" href="duet.css?v=2026-12-31-duet2">
+<script src="duet.js?v=2026-12-31-duet2"></script>
 <style>
 /* 사례집 전용. 색은 duet.css 변수만 쓰고, 결론 색 두 개만 두 모드로 더한다. */
 :root{--ok:#1D7448;--info:#1F5FD0;--tint:8%}
@@ -142,6 +142,18 @@ input[type=search]{-webkit-appearance:none;appearance:none;font-size:16px}
   .shell-main{padding-top:24px}
 }
 #case-h{outline:none}
+
+/* 아래 탭: 선택 표시 하나가 탭 사이를 미끄러지고, 고른 아이콘은 채운 그림으로 겹쳐 바뀐다. */
+#pill{position:relative;--n:4;--cut:var(--nav-sel)}
+#pill>button::before{display:none}
+#pill>.knob{position:absolute;left:3px;top:50%;width:calc((100% - 6px)/var(--n));height:52px;margin-top:-26px;border:1px solid var(--nav-sel-line);border-radius:26px;background:var(--nav-sel);transform:translateX(calc(var(--i,0)*100%))}
+.rail{--cut:var(--sel)}
+.tabi{display:grid;flex:none}.tabi>.icon{grid-area:1/1}
+.tabi>.on,[aria-current]>.tabi>.off{opacity:0}[aria-current]>.tabi>.on{opacity:1}
+@media (orientation:landscape) and (max-height:540px){#pill>.knob{left:50%;top:3px;width:48px;height:calc((100% - 6px)/var(--n));margin:0 0 0 -24px;border-radius:24px;transform:translateY(calc(var(--i,0)*100%))}}
+@media (prefers-reduced-motion:no-preference){
+#pill>.knob{transition:transform .32s cubic-bezier(.3,.9,.3,1)}
+.tabi>.icon{transition:opacity .2s ease}#pill>button{transition:color .2s ease}}
 </style>
 </head>
 <body class="fade-bottom">
@@ -365,7 +377,13 @@ const MQ=matchMedia('(max-width:720px), (orientation:landscape) and (max-height:
 const smooth=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
 const icon=(n,c='')=>`<svg class="icon ${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
 duet.icon('spark','<path d="M11 4l1.900 5.100L18 11l-5.100 1.900L11 18l-1.900-5.100L4 11l5.100-1.900zM18.500 16v4M16.500 18h4"/>');
-duet.icon('study','<path d="M4 7h11v13H4zM8 4h12v13M7.500 13.500l2 2 3-4"/>');
+duet.icon('study','<rect x="4" y="8" width="10.500" height="12.500" rx="2.200"/><path d="M8.600 4.900A2.200 2.200 0 0 1 10.700 3.500H18a2.200 2.200 0 0 1 2.200 2.200V14a2.200 2.200 0 0 1-2.200 2.200M7 14.300l1.700 1.700 2.800-3.400"/>');
+// 아래 탭은 고르면 속을 채운 그림(-on)으로 바뀐다. 채운 면 안의 선은 바탕색(--cut)으로 파낸다.
+const CUT='style="stroke:var(--cut)"';
+duet.icon('rows','<rect x="4" y="4.500" width="16" height="6" rx="2"/><rect x="4" y="13.500" width="16" height="6" rx="2"/>');
+duet.icon('rows-on','<g fill="currentColor"><rect x="4" y="4.500" width="16" height="6" rx="2"/><rect x="4" y="13.500" width="16" height="6" rx="2"/></g>');
+duet.icon('clock-on',`<circle cx="12" cy="12" r="8.500" fill="currentColor"/><path d="M12 7.500V12l3 2" ${CUT}/>`);
+duet.icon('study-on',`<rect x="8.600" y="3.500" width="11.600" height="12.700" rx="2.200" fill="currentColor"/><rect x="4" y="8" width="10.500" height="12.500" rx="2.200" style="stroke:var(--cut);stroke-width:5"/><rect x="4" y="8" width="10.500" height="12.500" rx="2.200" fill="currentColor"/><path d="M7 14.300l1.700 1.700 2.800-3.400" ${CUT}/>`);
 duet.icon('link','<path d="M10 14a4.500 4.500 0 0 0 6.500 0l3-3a4.600 4.600 0 0 0-6.500-6.500l-1 1M14 10a4.500 4.500 0 0 0-6.500 0l-3 3A4.600 4.600 0 0 0 11 19.500l1-1"/>');
 
 // ---------- data ----------
@@ -384,10 +402,11 @@ function getSR(){if(!st.q)return null;if(SRq!==st.q){SR=search(IDX,st.q);SR.rank
 
 // ---------- 화면 이동 ----------
 const VIEWS=['cases','recent','saved','study'];
-const TABS=[['cases','사례','list'],['recent','최근 본 사례','clock'],['saved','즐겨찾기','star'],['study','스터디','study']];
-$('pill').innerHTML=TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" aria-label="${l}">${icon(i)}</button>`).join('');
-$('railnav').innerHTML=TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}">${icon(i)}${l}</button>`).join('');
-function syncTabs(){$$('[data-tab]').forEach(b=>{if(b.dataset.tab===st.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});}
+const TABS=[['cases','사례','rows'],['recent','최근 본 사례','clock'],['saved','즐겨찾기','star'],['study','스터디','study']];
+const tabIcon=i=>`<span class="tabi">${icon(i,'off')}${icon(i+'-on','on')}</span>`;
+$('pill').innerHTML='<span class="knob" aria-hidden="true"></span>'+TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}" aria-label="${l}">${tabIcon(i)}</button>`).join('');
+$('railnav').innerHTML=TABS.map(([k,l,i])=>`<button type="button" data-tab="${k}">${tabIcon(i)}${l}</button>`).join('');
+function syncTabs(){$$('[data-tab]').forEach(b=>{if(b.dataset.tab===st.view)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');});$('pill').style.setProperty('--i',Math.max(0,TABS.findIndex(t=>t[0]===st.view)));}
 const root=document.documentElement,scrollMem={};let HIST=false;
 try{history.replaceState({v:'cases'},'');HIST=true;}catch(e){}
 const hs=()=>(HIST&&history.state)||{v:'cases'};
