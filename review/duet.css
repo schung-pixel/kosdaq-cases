@@ -1,0 +1,318 @@
+/* duet-style: 색, 글자, 모서리, 크기와 부품. 컴포넌트에는 색상값을 직접 쓰지 않고 위의 변수만 쓴다.
+   밝게/어둡게는 <html data-theme="light|dark">로 정하고, 없으면 기기 설정을 따른다. */
+@font-face { font-family: 'Pretendard Variable'; src: url(fonts/PretendardVariable.woff2) format('woff2-variations'); font-weight: 45 920; font-display: swap; }
+
+/* ── 1. 변수 ───────────────────────────────────────── */
+:root {
+  --bg: #F4F4F1;        /* 화면 바탕 */
+  --card: #FFFFFF;      /* 카드, 막대, 시트 */
+  --list: #FFFFFF;      /* 목록 카드 */
+  --line: #D5D5CF;      /* 1px 테두리 */
+  --fg: #161616;        /* 글자, 아이콘 */
+  --sub: #5C5C57;       /* 보조 글자 */
+  --sel: #E4E4DF;       /* 지금 있는 자리의 칸 */
+  --on: #161616;        /* 켜짐, 주 버튼, 진행 채움 */
+  --on-ink: #FFFFFF;    /* 위 항목 안의 글자 */
+  --off: #C9C9C3;       /* 꺼짐, 진행 바탕 */
+  --knob: #FFFFFF;      /* 고른 손잡이 */
+  --knob-ink: #161616;
+  --well: #F4F4F1;      /* 시트와 카드 안의 버튼 바탕 */
+  --accent: #1F5FD0;    /* 켜 둔 도구 아이콘 */
+  --mark: #FFE58A;      /* 강조 표시 */
+  --head: #F0F0EC;      /* 표 제목 행 */
+  --danger: #B3261E;    /* 오류, 되돌릴 수 없는 일 */
+  --warn: #8A5300;      /* 곧 문제가 되는 것 */
+  /* 첫 화면의 주 내비게이션 */
+  --nav-bg: #FFFFFF; --nav-line: #CFCFC8; --nav-sel: #ECECE7; --nav-sel-line: #96968E; --nav-ink: #161616; --nav-dim: #6A6A63;
+  --dim: rgb(0 0 0 / .55);
+  --ui-font: 'Pretendard Variable', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme=dark] {
+  --bg: #0B0B0B; --card: #242424; --list: #181818; --line: #3A3A3A; --fg: #F2F2EF; --sub: #B5B5AF; --sel: #3A3A3A;
+  --on: #F2F2EF; --on-ink: #0B0B0B; --off: #4A4A4A; --knob: #F2F2EF; --knob-ink: #0B0B0B; --well: #0F0F0F;
+  --accent: #7FB0FF; --mark: #5C4A00; --head: #242424; --danger: #FF8A80; --warn: #FFC46B;
+  --nav-bg: #151515; --nav-line: #444444; --nav-sel: #2D2D2D; --nav-sel-line: #818181; --nav-ink: #F0EFEB; --nav-dim: #C2C2B6;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #0B0B0B; --card: #242424; --list: #181818; --line: #3A3A3A; --fg: #F2F2EF; --sub: #B5B5AF; --sel: #3A3A3A;
+    --on: #F2F2EF; --on-ink: #0B0B0B; --off: #4A4A4A; --knob: #F2F2EF; --knob-ink: #0B0B0B; --well: #0F0F0F;
+    --accent: #7FB0FF; --mark: #5C4A00; --head: #242424; --danger: #FF8A80; --warn: #FFC46B;
+    --nav-bg: #151515; --nav-line: #444444; --nav-sel: #2D2D2D; --nav-sel-line: #818181; --nav-ink: #F0EFEB; --nav-dim: #C2C2B6;
+    color-scheme: dark;
+  }
+}
+/* 오래 읽는 앱에서만 쓰는 선택 테마(종이). */
+:root[data-theme=paper] {
+  --bg: #F3E7CF; --card: #FBF3E2; --list: #FBF3E2; --line: #D9C7A3; --fg: #3A2E1C; --sub: #6A5A40; --sel: #EBDCBC;
+  --on: #3A2E1C; --on-ink: #FBF3E2; --off: #CDB88F; --knob: #FBF3E2; --knob-ink: #3A2E1C; --well: #F3E7CF; --mark: #F0C95C; --head: #FBF3E2;
+  color-scheme: light;
+}
+
+/* ── 2. 바탕 ───────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.5 var(--ui-font); word-break: keep-all; overflow-wrap: break-word; }
+button, input, textarea, select { font: inherit; color: inherit; }
+button { padding: 0; border: 0; background: transparent; cursor: pointer; }
+button:disabled { opacity: .45; cursor: default; }
+a { color: inherit; }
+h1 { margin: 0; font-size: 28px; line-height: 1.3; }
+h2 { margin: 0 0 8px; font-size: 18px; line-height: 1.4; }
+h3 { margin: 20px 4px 8px; font-size: 13px; font-weight: 400; color: var(--sub); }
+:is(button, a, input, textarea, [tabindex]:not(dialog)):focus-visible { outline: 2px solid var(--on); outline-offset: 2px; }
+.icon { width: 24px; height: 24px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+.icon.sm { width: 18px; height: 18px; }
+.sub, .hint { color: var(--sub); font-size: 13px; }
+.meta { display: block; color: var(--sub); font-size: 13px; line-height: 1.45; }
+.name { display: block; font-size: 16px; line-height: 1.45; overflow-wrap: anywhere; }
+
+/* ── 3. 화면 틀 ────────────────────────────────────── */
+/* 폰 화면 한 장. 아래 막대가 있으면 .has-dock을 함께 준다. */
+.page { max-width: 40rem; margin: 0 auto; padding: calc(16px + env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); }
+.page.has-dock { padding-bottom: calc(104px + env(safe-area-inset-bottom)); }
+.page-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; margin: 0 0 16px 8px; }
+/* 하위 화면의 윗줄: 뒤로 가기와 제목만 */
+.topbar { position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 12px; min-height: calc(64px + env(safe-area-inset-top)); padding: env(safe-area-inset-top) max(16px, calc((100% - 40rem) / 2 + 16px)) 0; background: var(--bg); }
+.topbar .title { flex: 1; min-width: 0; line-height: 1.35; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.topbar .title small { display: block; font-size: 12px; color: var(--sub); }
+
+/* ── 4. 버튼 ───────────────────────────────────────── */
+/* 글자 버튼. 주 동작 하나에만 .primary */
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid var(--line); border-radius: 24px; background: var(--well); font-weight: 700; }
+.btn.primary { border-color: var(--on); background: var(--on); color: var(--on-ink); }
+.btn.danger { color: var(--danger); }
+.btn.block { width: 100%; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 12px; }
+/* 원형 버튼 */
+.round { display: grid; flex: none; place-items: center; width: 56px; height: 56px; border: 1px solid var(--line); border-radius: 50%; background: var(--card); }
+.round.sm { width: 48px; height: 48px; }
+.round[aria-pressed=true] { color: var(--accent); }
+/* 글자만 있는 작은 버튼. 보이는 높이는 32px, 누르는 영역은 48px */
+.link { position: relative; display: inline-flex; flex: none; align-items: center; gap: 2px; height: 32px; font-size: 14px; }
+.link::after { content: ''; position: absolute; inset: -8px -12px; }
+.chip { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px; border: 1px solid var(--line); border-radius: 16px; font-size: 13px; }
+.chip::after { content: ''; position: absolute; inset: -9px 0; }
+.chip[aria-pressed=true] { border-color: var(--on); background: var(--on); color: var(--on-ink); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; row-gap: 16px; }
+
+/* ── 5. 카드와 목록 ────────────────────────────────── */
+.card { display: block; width: 100%; padding: 16px 20px; border: 1px solid var(--line); border-radius: 24px; background: var(--list); text-align: left; }
+.card.feature { border-radius: 22px; background: var(--card); }
+.cards { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.card.go { display: flex; align-items: center; gap: 12px; }
+.card.go > .text { flex: 1; min-width: 0; }
+/* 빽빽한 목록: 카드 대신 구분선 */
+.lines { margin: 0; padding: 0; list-style: none; }
+.lines > li + li { border-top: 1px solid var(--line); }
+.lines .line { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 6px 4px; text-align: left; }
+.lines .line > .text { flex: 1; min-width: 0; }
+.card.list { padding: 0 20px; }  /* .lines를 담는 카드 */
+/* 줄 끝의 테두리 없는 아이콘 버튼(자주 하는 한 가지) */
+.icon-btn { display: grid; flex: none; place-items: center; width: 48px; height: 48px; margin-right: -12px; border-radius: 50%; color: var(--sub); }
+/* 요약 숫자: <ul class="figures"><li class="card"><span class="meta">이름</span><b class="figure">값</b></li> */
+.figure { display: block; font-size: 28px; font-weight: 700; line-height: 1.3; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(96px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.figures > .card { padding: 12px 16px; }
+/* 상태 표시: 색만으로 알리지 않고 글자를 쓴다. */
+.tag { display: inline-block; padding: 0 8px; border: 1px solid currentColor; border-radius: 10px; font-size: 12px; font-weight: 700; line-height: 18px; white-space: nowrap; }
+.tag.danger { color: var(--danger); }
+.tag.warn { color: var(--warn); }
+/* 시트 안에서 고르는 줄. 지금 있는 곳은 aria-current */
+.rows { margin: 0; padding: 0; list-style: none; }
+.rows button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 50px; padding: 8px 16px; border-radius: 16px; text-align: left; line-height: 1.45; }
+.rows button > .text { flex: 1; min-width: 0; }
+.rows button[aria-current] { background: var(--sel); font-weight: 700; }
+/* 더보기의 항목: 아이콘과 이름 */
+.item { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 52px; padding: 4px 0; text-align: left; }
+.item > span { flex: 1; min-width: 0; line-height: 1.4; }
+.item small { display: block; font-size: 12px; color: var(--sub); }
+.empty { padding: 24px; border: 1px solid var(--line); border-radius: 24px; background: var(--list); color: var(--sub); font-size: 14px; line-height: 1.6; }
+
+/* ── 6. 아래 막대 ──────────────────────────────────── */
+.dock { position: fixed; right: 0; bottom: 0; left: 0; z-index: 4; display: flex; align-items: center; gap: 12px; max-width: 40rem; margin: 0 auto; padding: 0 max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); pointer-events: none; }
+.dock > * { pointer-events: auto; }
+:root[data-left] .dock { flex-direction: row-reverse; }
+.pill { display: flex; flex: 1; align-items: center; min-width: 0; height: 56px; padding: 0 3px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
+.pill > button { position: relative; isolation: isolate; display: grid; flex: 1; place-items: center; min-width: 0; height: 48px; border-radius: 24px; -webkit-touch-callout: none; user-select: none; }
+.pill > button::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.pill > button[aria-current]::before { background: var(--sel); }
+.pill > button[aria-pressed=true] { color: var(--accent); }
+/* 첫 화면의 주 내비게이션: 조금 크고, 고른 칸에 테두리. 목록은 아래로 갈수록 바탕에 묻힌다. */
+.dock.main { gap: 9px; }
+.dock.main :is(.pill, .round) { height: 60px; border-color: var(--nav-line); border-radius: 30px; background: var(--nav-bg); }
+.dock.main .round { width: 60px; color: var(--nav-dim); }
+.dock.main .pill > button { height: 52px; border-radius: 26px; color: var(--nav-dim); }
+.dock.main .pill > button[aria-current] { color: var(--nav-ink); }
+.dock.main .pill > button[aria-current]::before { border: 1px solid var(--nav-sel-line); background: var(--nav-sel); }
+.fade-bottom::after { content: ''; position: fixed; right: 0; bottom: 0; left: 0; z-index: 2; height: calc(108px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 85%); pointer-events: none; }
+/* 낮은 가로 화면: 막대를 옆에 세운다. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .dock { top: env(safe-area-inset-top); bottom: env(safe-area-inset-bottom); left: auto; flex-direction: column; justify-content: center; gap: 8px; width: auto; margin: 0; padding: 0 max(12px, env(safe-area-inset-right)) 0 0; }
+  :root[data-left] .dock { right: auto; left: 0; flex-direction: column; padding: 0 0 0 max(12px, env(safe-area-inset-left)); }
+  .dock .pill, .dock.main .pill { flex: 0 1 auto; flex-direction: column; width: 56px; height: auto; min-height: 0; padding: 3px 0; }
+  .dock .pill > button, .dock.main .pill > button { flex: 0 1 48px; width: 48px; height: 48px; min-height: 40px; }
+  .dock .round, .dock.main .round { width: 56px; height: 56px; }
+  .fade-bottom::after { display: none; }
+  .page.has-dock { padding-right: 84px; padding-bottom: 16px; }
+  :root[data-left] .page.has-dock { padding-right: 16px; padding-left: 84px; }
+}
+
+/* ── 7. 넓은 화면(PC, 태블릿): 옆 메뉴 ─────────────── */
+.shell { display: grid; grid-template-columns: 224px minmax(0, 1fr); min-height: 100dvh; }
+.rail { display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; border-right: 1px solid var(--line); background: var(--card); }
+.rail button, .rail a { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 0 14px; border-radius: 16px; text-align: left; text-decoration: none; }
+.rail [aria-current] { background: var(--sel); font-weight: 700; }
+.shell-main { min-width: 0; padding: 24px 32px; }
+@media (max-width: 720px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }  /* 좁은 화면에서는 같은 갈래를 .dock으로 보인다. */
+  .shell-main { padding: 16px 16px 104px; }
+}
+@media (min-width: 721px) {
+  .shell > .dock, .shell-dock { display: none; }
+  :root:has(.shell) .toast { bottom: 16px; }
+  :root:has(.shell).fade-bottom::after, :root:has(.shell) .fade-bottom::after { display: none; }
+}
+/* 눕힌 폰은 폭이 넓어도 옆 메뉴 대신 옆으로 세운 막대. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .shell { grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .shell > .dock, .dock.shell-dock { display: flex; }
+  .shell-main { padding: 16px 84px 16px 16px; }
+  :root[data-left] .shell-main { padding: 16px 16px 16px 84px; }
+}
+
+/* ── 8. 시트와 팝업 ────────────────────────────────── */
+/* <dialog class="sheet">. 폰에서는 모든 창이 아래에서 올라온다. */
+.sheet { width: 100%; max-width: 40rem; max-height: 85dvh; margin: auto auto 0; padding: 0 max(20px, env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left)); border: 0; border-top: 1px solid var(--line); border-radius: 32px 32px 0 0; background: var(--card); color: var(--fg); overscroll-behavior: contain; }
+.sheet::backdrop { background: var(--dim); }
+.sheet::before { content: ''; display: block; width: 40px; height: 4px; margin: 10px auto 14px; border-radius: 2px; background: var(--off); }
+.sheet:focus { outline: none; }
+.sheet.peek::backdrop { background: transparent; } /* 뒤의 화면을 보며 조절하는 창 */
+.sheet hr { margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
+.sheet .actions { position: sticky; bottom: calc(-20px - env(safe-area-inset-bottom)); margin-bottom: calc(-20px - env(safe-area-inset-bottom)); padding: 8px 0 calc(20px + env(safe-area-inset-bottom)); background: var(--card); }
+.ask { margin: 4px 0 0; font-size: 16px; line-height: 1.6; white-space: pre-line; }
+/* 달력(duet.date). 폭 360에서 48px 칸 일곱 개가 들어가도록 옆 여백을 줄인다. */
+.sheet.cal { max-height: 96dvh; padding-right: 12px; padding-left: 12px; }
+.cal-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; min-height: 48px; align-items: center; padding: 0 8px; }
+.cal-head output { min-width: 3.6em; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); text-align: center; }
+.cal-grid > span { font-size: 12px; line-height: 24px; color: var(--sub); }
+.cal-grid button { position: relative; isolation: isolate; height: 48px; font-variant-numeric: tabular-nums; }
+.cal-grid button::before { content: ''; position: absolute; top: 4px; left: 50%; z-index: -1; width: 40px; height: 40px; border-radius: 50%; translate: -50% 0; }
+.cal-grid button[aria-current] { font-weight: 700; text-decoration: underline 2px; text-underline-offset: 6px; }  /* 오늘 */
+.cal-grid button[aria-pressed=true] { color: var(--on-ink); font-weight: 700; }
+.cal-grid button[aria-pressed=true]::before { background: var(--on); }
+/* 눕힌 화면에서는 닫기를 윗줄 가운데에 두어 달력 여섯 주가 스크롤 없이 들어가게 한다. */
+@media (orientation: landscape) and (max-height: 540px) {
+  .sheet.cal { padding-bottom: 8px; }
+  .sheet.cal > .actions { position: absolute; top: 20px; bottom: auto; left: 50%; margin: 0; padding: 0; background: transparent; translate: -50% 0; }
+}
+@media (orientation: landscape) and (max-height: 540px) and (max-width: 720px) { .sheet.cal > .actions { top: 28px; } }
+@media (min-width: 721px) {
+  /* 넓은 화면에서는 같은 창을 가운데에 띄운다. */
+  .sheet { max-width: 28rem; margin: auto; padding-bottom: 20px; border: 1px solid var(--line); border-radius: 28px; }
+  .sheet::before { display: block; height: 0; margin: 20px 0 0; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sheet { translate: 0 100%; transition: translate .2s ease, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .sheet[open] { translate: 0 0; }
+  .sheet:not([open]) { pointer-events: none; }
+  .sheet::backdrop { opacity: 0; transition: opacity .2s, display .2s allow-discrete, overlay .2s allow-discrete; }
+  .sheet[open]::backdrop { opacity: 1; }
+  @starting-style { .sheet[open] { translate: 0 100%; } .sheet[open]::backdrop { opacity: 0; } }
+}
+body:has(dialog.sheet[open]) .dock { visibility: hidden; }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
+.sheet-head h2 { flex: 1; min-width: 0; margin: 0; }
+/* 버튼 곁에 뜨는 작은 메뉴. 그림자를 쓰는 곳은 이런 떠 있는 팝업뿐이다. */
+.menu { min-width: 180px; padding: 6px; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--fg); box-shadow: 0 8px 24px rgb(0 0 0 / .25); }
+.menu > button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px 0 12px; border-radius: 14px; text-align: left; white-space: nowrap; }
+.menu > button[aria-pressed=true] { background: var(--sel); font-weight: 700; }
+.tip { position: fixed; z-index: 9; padding: 6px 12px; border-radius: 14px; background: var(--on); color: var(--on-ink); font-size: 13px; line-height: 1.4; white-space: nowrap; }
+.toast { position: fixed; bottom: calc(88px + env(safe-area-inset-bottom)); left: 50%; z-index: 8; width: max-content; max-width: calc(100% - 32px); margin: 0; padding: 8px 16px; top: auto; right: auto; overflow: visible; border: 0; border-radius: 18px; background: var(--on); color: var(--on-ink); font-size: 13px; text-align: center; translate: -50% 0; pointer-events: none; }
+.toast:empty { display: none; }
+
+/* ── 9. 설정 줄과 조절 부품 ────────────────────────── */
+/* 조절 부품의 보이는 높이는 모두 32px, 누르는 영역은 48px, 한 줄은 52px */
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; }
+.row > :first-child { min-width: 0; }
+.row small { display: block; font-size: 12px; line-height: 1.4; color: var(--sub); }
+.row.stack { display: block; padding-top: 14px; }
+.row.stack > .seg { margin-top: 12px; }
+.row .value { color: var(--sub); }
+button.row { width: 100%; text-align: left; }
+/* 켜고 끄기: <button class="switch" role="switch" aria-checked="false"> */
+.switch { position: relative; flex: none; width: 56px; height: 32px; border-radius: 16px; background: var(--off); }
+.switch::before { content: ''; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--knob); }
+.switch[aria-checked=true] { background: var(--on); }
+.switch[aria-checked=true]::before { left: 28px; background: var(--on-ink); }
+.switch::after { content: ''; position: absolute; inset: -8px 0; }
+/* 몇 개 중 하나 고르기(2~4개): <span class="seg" role="group"><button aria-pressed>… */
+.seg { display: inline-flex; flex: none; height: 32px; padding: 3px; border: 1px solid var(--off); border-radius: 16px; background: var(--off); }
+.seg.wide { display: flex; }
+.seg.tall { height: 48px; border-radius: 24px; }  /* 48px 입력 칸이 늘어선 양식 안 */
+.seg.tall button { height: 40px; border-radius: 20px; line-height: 40px; }
+.seg button { position: relative; isolation: isolate; flex: 1; height: 24px; padding: 0 14px; border-radius: 12px; font-size: 13px; font-weight: 700; line-height: 24px; white-space: nowrap; }
+.seg button::after { content: ''; position: absolute; inset: -12px 0; }
+.seg button::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.seg button[aria-pressed=true] { color: var(--knob-ink); }
+.seg button[aria-pressed=true]::before { background: var(--knob); }
+/* 갈래를 옮기는 탭은 값 고르기와 달리 글자와 밑줄만 */
+.seg.tabs { display: flex; height: 48px; padding: 0; border: 0; border-bottom: 1px solid var(--line); border-radius: 0; background: transparent; }
+.seg.tabs button { height: 47px; border-radius: 0; color: var(--sub); font-size: 17px; font-weight: 500; line-height: 47px; }
+.seg.tabs button::after { inset: 0; }
+.seg.tabs button::before { inset: auto 0 -1px; height: 3px; }
+.seg.tabs button[aria-pressed=true] { color: var(--fg); font-weight: 700; }
+.seg.tabs button[aria-pressed=true]::before { background: var(--on); }
+/* 숫자 조절: − 값 + */
+.step { display: inline-flex; flex: none; align-items: center; gap: 8px; }
+.step button { position: relative; width: 32px; height: 32px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); font-weight: 700; line-height: 30px; }
+.step button::after { content: ''; position: absolute; inset: -9px; }
+.step output { min-width: 2.6em; text-align: center; font-weight: 700; }
+/* 여러 개 중 하나를 크게 보여 고르기(글꼴, 색, 모양) */
+.choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+.choices button { min-height: 48px; padding: 4px 8px; border: 1px solid var(--line); border-radius: 16px; background: var(--well); font-size: 14px; }
+.choices button[aria-pressed=true] { border: 2px solid var(--on); font-weight: 700; }
+
+/* ── 10. 입력 ─────────────────────────────────────── */
+/* 검색처럼 막대 모양인 입력 */
+.field { display: flex; flex: 1; align-items: center; gap: 10px; min-width: 0; height: 56px; padding: 0 18px; border: 1px solid var(--line); border-radius: 28px; background: var(--card); }
+.field input { flex: 1; min-width: 0; height: 48px; padding: 0; border: 0; background: transparent; outline: none; }
+.field input::-webkit-search-cancel-button { display: none; }
+.field:focus-within { border-color: var(--on); }
+.field input:focus-visible { outline: none; }  /* 테두리는 바깥 막대가 보인다. */
+/* 양식의 입력 */
+.label { display: block; margin: 12px 4px 6px; font-size: 13px; color: var(--sub); }
+.input { width: 100%; min-height: 48px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--card); font-size: 16px; }
+textarea.input { border-radius: 20px; resize: none; }
+.input::placeholder, .field input::placeholder { color: var(--sub); }
+.input[aria-invalid=true] { border-color: var(--danger); }
+input.input:focus-visible, textarea.input:focus-visible { outline-offset: -2px; }
+input.input[aria-invalid=true]:focus-visible, textarea.input[aria-invalid=true]:focus-visible { outline-color: var(--danger); }
+.error { margin: 6px 4px 0; font-size: 13px; color: var(--danger); }
+input[type=number] { appearance: textfield; }
+input[type=number]::-webkit-inner-spin-button, input[type=number]::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
+/* 한 화면짜리 양식의 아래 고정 버튼. .page에 .has-savebar를 함께 준다. --kb는 화면 키보드 높이(duet.js) */
+.savebar { position: fixed; right: 0; bottom: var(--kb, 0px); left: 0; z-index: 4; max-width: 40rem; margin: 0 auto; padding: 8px max(16px, env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left)); background: var(--bg); }
+.page.has-savebar { padding-bottom: calc(96px + env(safe-area-inset-bottom)); }
+.page.has-savebar .input { scroll-margin-bottom: 104px; }
+/* 고르는 입력: 기본 select 대신 이 버튼이 시트를 연다. */
+.input.pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; text-align: left; }
+
+/* ── 11. 진행과 조절 막대 ─────────────────────────── */
+.progress { display: block; height: 4px; margin: 10px 0 6px; overflow: hidden; border-radius: 2px; background: var(--off); }
+.progress > span { display: block; height: 100%; background: var(--on); }
+.range { flex: 1; min-width: 0; height: 48px; margin: 0; -webkit-appearance: none; appearance: none; background: transparent; --fill: 0%; }
+.range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(var(--on) 0 0) 0 / var(--fill) 100% no-repeat var(--off); }
+.range::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; margin-top: -5px; border: 0; border-radius: 50%; background: var(--on); }
+
+/* ── 12. 표 ───────────────────────────────────────── */
+.table-scroll { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; line-height: 1.45; font-variant-numeric: tabular-nums; }
+.table :is(th, td) { padding: 10px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.table th { background: var(--head); font-weight: 700; }
+.table .num { text-align: right; }
