@@ -10,8 +10,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png" type="image/png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<link rel="stylesheet" href="duet.css?v=2026-12-31-duet5">
-<script src="duet.js?v=2026-12-31-duet5"></script>
+<link rel="stylesheet" href="duet.css?v=2027-01-01-duet6">
+<script src="duet.js?v=2027-01-01-duet6"></script>
 <style>
 /* 사례집 전용. 색은 duet.css 변수만 쓰고, 결론 색 두 개만 두 모드로 더한다. */
 :root{--ok:#1D7448;--info:#1F5FD0;--tint:8%}
@@ -666,7 +666,7 @@ let deck=[],di=0,mcO=null,mcP=-1,sessOk=0,sessNg=0,stTab='fc',reQ=new Set();
 function sSave(){store.set(SKEY,SS);}
 function sStats(){const now=Date.now();let seen=0,n=0,ok=0,due=0;STUDY_POOL.forEach(g=>{const r=SS[g.key];if(!r)return;seen++;n+=r.n;ok+=r.ok;if(r.d<=now&&r.b<INTV.length-1)due++;});return {total:STUDY_POOL.length,seen,rate:n?Math.round(ok/n*100):null,due};}
 function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
-function newDeck(n=20){const now=Date.now();
+function newDeck(n=5){const now=Date.now();
   const due=shuffle(STUDY_POOL.filter(g=>SS[g.key]&&SS[g.key].d<=now));const fresh=shuffle(STUDY_POOL.filter(g=>!SS[g.key]));const later=shuffle(STUDY_POOL.filter(g=>SS[g.key]&&SS[g.key].d>now));
   deck=[...due,...fresh,...later].slice(0,n);di=0;mcO=null;mcP=-1;sessOk=0;sessNg=0;reQ=new Set();}
 const CIRC=['1','2','3','4','5'];
@@ -675,8 +675,8 @@ function fcView(){
   const S=sStats();
   const head=`<ul class="figures"><li class="card"><span class="meta">푼 문제</span><b class="figure">${S.seen}<small> / ${S.total}</small></b></li><li class="card"><span class="meta">정답률</span><b class="figure">${S.rate==null?'없음':S.rate+'<small>%</small>'}</b></li><li class="card"><span class="meta">오늘 복습</span><b class="figure">${S.due}</b></li></ul>`;
   if(!deck.length||di>=deck.length){
-    $('st-body').innerHTML=head+`<div class="card feature">${deck.length?`<p class="big">이번 세트를 마쳤습니다</p><p>정답 ${sessOk}, 오답 ${sessNg}</p><p class="muted">틀린 문제는 다음 세트에 다시 나옵니다.</p>`:'<p class="big">20문제씩 풉니다</p><p class="muted">실제 심사사례로 만든 5지선다입니다. 거래소 판단, 핵심 쟁점, 보완 조치, 적용 기준을 묻고, 풀고 나면 해설과 원래 사례를 보여 줍니다. 복습할 문제가 있으면 그것부터 나옵니다.</p>'}</div>
-      <div class="stack"><button class="btn primary block" type="button" data-st="start">${deck.length?'다음 20문제':'시작하기'}</button>${S.seen?'<button class="btn block" type="button" data-st="reset">진도 초기화</button>':''}</div>`;return;}
+    $('st-body').innerHTML=head+`<div class="card feature">${deck.length?`<p class="big">이번 세트를 마쳤습니다</p><p>정답 ${sessOk}, 오답 ${sessNg}</p><p class="muted">틀린 문제는 다음 세트에 다시 나옵니다.</p>`:'<p class="big">5문제씩 풉니다</p><p class="muted">실제 심사사례로 만든 5지선다입니다. 거래소 판단, 핵심 쟁점, 보완 조치, 적용 기준을 묻고, 풀고 나면 해설과 원래 사례를 보여 줍니다. 복습할 문제가 있으면 그것부터 나옵니다.</p>'}</div>
+      <div class="stack"><button class="btn primary block" type="button" data-st="start">${deck.length?'다음 5문제':'시작하기'}</button>${S.seen?'<button class="btn block" type="button" data-st="reset">진도 초기화</button>':''}</div>`;return;}
   const g=deck[di],q=MCQ[g.key],e=g.ed.find(x=>x.y===q.y)||g.latest,done=mcP>=0;  // y: 최신판에 판단 문구가 없어 다른 판을 근거로 만든 문제
   if(!mcO)mcO=shuffle([0,1,2,3,4]);const ok=done&&mcO[mcP]===q.a;
   const ch=mcO.map((ci,i)=>{const r=done&&ci===q.a,w=done&&!r&&i===mcP;

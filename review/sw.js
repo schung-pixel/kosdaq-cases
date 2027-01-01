@@ -1,8 +1,8 @@
 // 코스닥 상장 심사 사례 - 오프라인 캐시 (주소: ./review/)
-const VERSION = 'ksr-2026-12-31-duet5';
+const VERSION = 'ksr-2027-01-01-duet6';
 const FONTS = 'ksr-fonts';
 const FONT = './fonts/PretendardVariable.woff2'; // 2MB라 버전이 바뀌어도 다시 받지 않게 따로 보관
-const CORE = ['./', './index.html', './duet.css?v=2026-12-31-duet5', './duet.js?v=2026-12-31-duet5', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
+const CORE = ['./', './index.html', './duet.css?v=2027-01-01-duet6', './duet.js?v=2027-01-01-duet6', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE))
